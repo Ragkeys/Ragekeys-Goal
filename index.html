@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>Ragekeys — 500</title>
+<style>
+  :root { color-scheme:dark; --bg:#101114; --text:#f5f6f8; --green:#70d6a0; --track:#30343c; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:12px; background:transparent; color:var(--text); font-family:Inter,ui-sans-serif,system-ui,sans-serif; }
+  .card { width:100%; max-width:260px; margin:auto; padding:16px; border:1px solid #30333a; border-radius:18px; background:var(--bg); }
+  .donut { width:190px; height:190px; max-width:100%; aspect-ratio:1; position:relative; margin:auto; }
+  svg { width:100%; height:100%; transform:rotate(-90deg); }
+  circle { fill:none; stroke-width:10; }
+  .track { stroke:var(--track); }
+  .value { stroke:var(--green); stroke-linecap:round; transition:stroke-dasharray .35s ease; }
+  .center { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; font-size:27px; font-weight:800; letter-spacing:-.06em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .controls { display:flex; gap:7px; margin-top:14px; }
+  input { min-width:0; flex:1; width:100%; border:1px solid #393d46; border-radius:9px; background:#20232a; color:var(--text); padding:8px 10px; font:inherit; font-size:13px; outline:none; }
+  input:focus { border-color:var(--green); }
+  button { width:38px; border:0; border-radius:9px; background:var(--green); color:#102017; font-size:18px; font-weight:800; cursor:pointer; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="donut">
+    <svg viewBox="0 0 120 120" aria-label="89 out of 500">
+      <circle class="track" cx="60" cy="60" r="49"></circle>
+      <circle class="value" id="ring" cx="60" cy="60" r="49" stroke-dasharray="54.78 307.88"></circle>
+    </svg>
+    <div class="center" id="numbers">89 / 500</div>
+  </div>
+  <div class="controls">
+    <input id="countInput" type="number" min="0" step="1" value="89" aria-label="Completed orders">
+    <button id="saveBtn" type="button" aria-label="Save">✓</button>
+  </div>
+</main>
+<script>
+(() => {
+  const TARGET=500, circumference=2*Math.PI*49;
+  const input=document.getElementById('countInput');
+  const ring=document.getElementById('ring');
+  const numbers=document.getElementById('numbers');
+  const saved=localStorage.getItem('ragekeys_completed_orders');
+  let completed=saved!==null && Number.isFinite(Number(saved)) && Number(saved)>=0 ? Number(saved) : 89;
+  function render(){
+    const pct=Math.min(100,Math.max(0,completed/TARGET*100));
+    ring.setAttribute('stroke-dasharray',`${circumference*pct/100} ${circumference}`);
+    numbers.textContent=`${completed.toLocaleString()} / ${TARGET}`;
+    input.value=completed;
+  }
+  function save(){
+    const value=Number(input.value);
+    if(!Number.isInteger(value)||value<0){input.focus();return;}
+    completed=value;
+    localStorage.setItem('ragekeys_completed_orders',String(completed));
+    render();
+  }
+  document.getElementById('saveBtn').addEventListener('click',save);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')save();});
+  render();
+})();
+</script>
+</body>
+</html>
